@@ -1,0 +1,476 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #030614;
+  --surface: rgba(8, 13, 38, 0.9);
+  --surface-strong: rgba(11, 17, 50, 0.96);
+  --border: rgba(84, 128, 255, 0.28);
+  --border-bright: rgba(120, 165, 255, 0.52);
+  --ink: #eef2ff;
+  --muted: #8d9bd1;
+  --pac: #ffe94a;
+  --pac-bg: #ffe94a;
+  --wall: #2f6bff;
+  --blinky: #ff2b4a;
+  --pinky: #ff7df2;
+  --inky: #3af0ff;
+  --clyde: #ffb03b;
+  --ok: #38e89a;
+  --danger: #ff4b5c;
+
+  --font-display: 'Chakra Petch', system-ui, sans-serif;
+  --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: radial-gradient(ellipse 90% 60% at 50% 42%, #0b1234 0%, var(--bg) 72%);
+  color: var(--ink);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom sleek scrollbar for overlays */
+.arcade-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.arcade-scroll::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 999px;
+}
+
+.arcade-scroll::-webkit-scrollbar-thumb {
+  background: rgba(105, 145, 255, 0.35);
+  border-radius: 999px;
+}
+
+.arcade-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(105, 145, 255, 0.6);
+}
+
+/* Marquee Chase Animation */
+.chase-track {
+  position: relative;
+  width: min(360px, 86vw);
+  height: 36px;
+  overflow: hidden;
+}
+
+.chase-runner {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  will-change: transform;
+  animation: arcadeRun 5.2s linear infinite;
+}
+
+@keyframes arcadeRun {
+  from {
+    transform: translateX(-160px);
+  }
+  to {
+    transform: translateX(calc(min(360px, 86vw) + 40px));
+  }
+}
+
+.pac-icon {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--pac-bg, var(--pac));
+  flex: none;
+  box-shadow: 0 0 16px color-mix(in srgb, var(--pac) 70%, transparent);
+  clip-path: polygon(50% 50%, 100% 18%, 100% 0, 0 0, 0 100%, 100% 100%, 100% 82%);
+  animation: pacChomp 0.24s infinite alternate ease-in-out;
+}
+
+@keyframes pacChomp {
+  from {
+    clip-path: polygon(50% 50%, 100% 12%, 100% 0, 0 0, 0 100%, 100% 100%, 100% 88%);
+  }
+  to {
+    clip-path: polygon(50% 50%, 100% 48%, 100% 0, 0 0, 0 100%, 100% 100%, 100% 52%);
+  }
+}
+
+.ghost-icon {
+  position: relative;
+  width: 20px;
+  height: 22px;
+  border-radius: 10px 10px 3px 3px;
+  background: var(--c, var(--blinky));
+  flex: none;
+  box-shadow: 0 0 14px color-mix(in srgb, var(--c, var(--blinky)) 55%, transparent);
+  animation: ghostBob 0.55s infinite alternate ease-in-out;
+}
+
+.ghost-icon::before,
+.ghost-icon::after {
+  content: "";
+  position: absolute;
+  top: 6px;
+  width: 5px;
+  height: 6px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 1.5px 0 0 #1727ff inset;
+}
+
+.ghost-icon::before {
+  left: 4px;
+}
+
+.ghost-icon::after {
+  right: 4px;
+}
+
+@keyframes ghostBob {
+  from {
+    transform: translateY(-2px);
+  }
+  to {
+    transform: translateY(2px);
+  }
+}
+
+/* HUD Lives & Coin icons */
+.life-pip {
+  display: inline-block;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--pac-bg, var(--pac));
+  clip-path: polygon(50% 50%, 100% 18%, 100% 0, 0 0, 0 100%, 100% 100%, 100% 82%);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--pac) 45%, transparent);
+}
+
+.coin-pip {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 32%, #fff8bc, #ffca28 55%, #b56800);
+  box-shadow: 0 0 8px rgba(255, 202, 40, 0.55);
+  vertical-align: -1px;
+  flex-shrink: 0;
+}
+
+/* HUD Pop & Pulse */
+@keyframes hudWarnPulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.52;
+  }
+}
+
+.hud-warn-pulse {
+  animation: hudWarnPulse 0.65s ease-in-out infinite;
+}
+
+@keyframes hudPop {
+  0% {
+    transform: scale(0.92);
+  }
+  55% {
+    transform: scale(1.06);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.hud-pop {
+  animation: hudPop 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Range inputs */
+input[type="range"].arcade-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  outline: none;
+}
+
+input[type="range"].arcade-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--pac);
+  box-shadow: 0 0 10px rgba(255, 233, 74, 0.55);
+  cursor: pointer;
+  border: 2px solid #0b1234;
+  transition: transform 0.15s ease;
+}
+
+input[type="range"].arcade-range::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+}
+
+input[type="range"].arcade-range::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--pac);
+  box-shadow: 0 0 10px rgba(255, 233, 74, 0.55);
+  cursor: pointer;
+  border: 2px solid #0b1234;
+}
+
+/* Touch D-pad visibility */
+.dpad-shell {
+  display: none;
+}
+
+@media (pointer: coarse) {
+  .dpad-shell {
+    display: grid;
+  }
+}
+
+/* Ambient sliding background light */
+.bg-light-sweep {
+  position: fixed;
+  inset: -25%;
+  pointer-events: none;
+  z-index: 1;
+  background: linear-gradient(
+    108deg,
+    transparent 34%,
+    color-mix(in srgb, var(--map-accent, #2f6bff) 11%, transparent) 44%,
+    color-mix(in srgb, var(--map-accent, #2f6bff) 22%, transparent) 50%,
+    color-mix(in srgb, var(--map-accent, #2f6bff) 11%, transparent) 56%,
+    transparent 66%
+  );
+  filter: blur(42px);
+  will-change: transform;
+  animation: mapLightSlide 7.5s linear infinite;
+}
+
+.bg-light-sweep-band {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  will-change: opacity;
+}
+
+.bg-light-sweep-dark {
+  background: linear-gradient(
+    108deg,
+    transparent 41%,
+    color-mix(in srgb, color-mix(in srgb, var(--map-accent, #2f6bff) 42%, #020412) 16%, transparent) 47%,
+    color-mix(in srgb, color-mix(in srgb, var(--map-accent, #2f6bff) 42%, #020412) 28%, transparent) 50%,
+    color-mix(in srgb, color-mix(in srgb, var(--map-accent, #2f6bff) 42%, #020412) 16%, transparent) 53%,
+    transparent 59%
+  );
+}
+
+.bg-light-sweep-mid {
+  background: linear-gradient(
+    108deg,
+    transparent 41%,
+    color-mix(in srgb, var(--map-accent, #2f6bff) 10%, transparent) 47%,
+    color-mix(in srgb, var(--map-accent, #2f6bff) 20%, transparent) 50%,
+    color-mix(in srgb, var(--map-accent, #2f6bff) 10%, transparent) 53%,
+    transparent 59%
+  );
+}
+
+.bg-light-sweep-light {
+  background: linear-gradient(
+    108deg,
+    transparent 41%,
+    color-mix(in srgb, color-mix(in srgb, var(--map-accent, #2f6bff) 52%, #ffffff) 11%, transparent) 47%,
+    color-mix(in srgb, color-mix(in srgb, var(--map-accent, #2f6bff) 52%, #ffffff) 22%, transparent) 50%,
+    color-mix(in srgb, color-mix(in srgb, var(--map-accent, #2f6bff) 52%, #ffffff) 11%, transparent) 53%,
+    transparent 59%
+  );
+}
+
+.bg-light-sweep.fright-shimmer .bg-light-sweep-dark {
+  animation: steepShimmerA 1.15s cubic-bezier(0.75, 0, 0.25, 1) infinite;
+}
+
+.bg-light-sweep.fright-shimmer .bg-light-sweep-mid {
+  animation: steepShimmerB 1.15s cubic-bezier(0.75, 0, 0.25, 1) infinite;
+}
+
+.bg-light-sweep.fright-shimmer .bg-light-sweep-light {
+  animation: steepShimmerC 1.15s cubic-bezier(0.75, 0, 0.25, 1) infinite;
+}
+
+@keyframes steepShimmerA {
+  0%, 100% { opacity: 1; }
+  33%, 66% { opacity: 0; }
+}
+
+@keyframes steepShimmerB {
+  0%, 66%, 100% { opacity: 0; }
+  33% { opacity: 1; }
+}
+
+@keyframes steepShimmerC {
+  0%, 33%, 100% { opacity: 0; }
+  66% { opacity: 1; }
+}
+
+@keyframes mapLightSlide {
+  from {
+    transform: translateX(-52%) skewX(-10deg);
+  }
+  to {
+    transform: translateX(52%) skewX(-10deg);
+  }
+}
+
+/* Azure Shop Icon Animations */
+@keyframes azureFlameSway {
+  0%, 100% {
+    transform: rotate(-3deg) scaleY(1) scaleX(1);
+  }
+  35% {
+    transform: rotate(3.5deg) scaleY(1.07) scaleX(0.95);
+  }
+  70% {
+    transform: rotate(-1.5deg) scaleY(0.96) scaleX(1.04);
+  }
+}
+
+@keyframes azureInnerFlicker {
+  0%, 100% {
+    transform: rotate(2deg) scale(1);
+    opacity: 0.94;
+  }
+  50% {
+    transform: rotate(-3.5deg) scale(1.06, 0.95);
+    opacity: 1;
+  }
+}
+
+@keyframes azureCorePulse {
+  0%, 100% {
+    transform: scale(0.95);
+    opacity: 0.85;
+  }
+  50% {
+    transform: scale(1.1);
+    opacity: 1;
+  }
+}
+
+@keyframes azureSparkRiseA {
+  0% {
+    transform: translate(0, 3px) scale(0.45);
+    opacity: 0;
+  }
+  28% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-1.5px, -4.5px) scale(1);
+    opacity: 0;
+  }
+}
+
+@keyframes azureSparkRiseB {
+  0% {
+    transform: translate(0, 4px) scale(0.4);
+    opacity: 0;
+  }
+  32% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate(1.8px, -4px) scale(0.9);
+    opacity: 0;
+  }
+}
+
+.azure-anim-outer {
+  transform-origin: 12px 19px;
+  animation: azureFlameSway 1.5s ease-in-out infinite;
+}
+
+.azure-anim-inner {
+  transform-origin: 12px 18px;
+  animation: azureInnerFlicker 1.05s ease-in-out infinite;
+}
+
+.azure-anim-core {
+  transform-origin: 12px 16px;
+  animation: azureCorePulse 1.2s ease-in-out infinite;
+}
+
+.azure-anim-spark-a {
+  transform-origin: 7px 6px;
+  animation: azureSparkRiseA 1.7s ease-out infinite;
+}
+
+.azure-anim-spark-b {
+  transform-origin: 17px 7px;
+  animation: azureSparkRiseB 1.95s ease-out 0.7s infinite;
+}
+
+/* Reduced motion overrides */
+@media (prefers-reduced-motion: reduce) {
+  .chase-runner,
+  .pac-icon,
+  .ghost-icon,
+  .hud-warn-pulse,
+  .hud-pop,
+  .bg-light-sweep,
+  .bg-light-sweep-band,
+  .azure-anim-outer,
+  .azure-anim-inner,
+  .azure-anim-core,
+  .azure-anim-spark-a,
+  .azure-anim-spark-b {
+    animation: none !important;
+  }
+}
+
+body.reduced-effects .chase-runner,
+body.reduced-effects .pac-icon,
+body.reduced-effects .ghost-icon,
+body.reduced-effects .hud-warn-pulse,
+body.reduced-effects .hud-pop,
+body.reduced-effects .bg-light-sweep,
+body.reduced-effects .bg-light-sweep-band,
+body.reduced-effects .azure-anim-outer,
+body.reduced-effects .azure-anim-inner,
+body.reduced-effects .azure-anim-core,
+body.reduced-effects .azure-anim-spark-a,
+body.reduced-effects .azure-anim-spark-b {
+  animation: none !important;
+}

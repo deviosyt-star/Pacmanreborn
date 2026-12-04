@@ -1,0 +1,217 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // Hardened Global Primitives
+    // -------------------------------------------------------------------------
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser()
+        && (
+          request.auth.token.email == 'sodaghost30@gmail.com'
+          || exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        );
+    }
+
+    // -------------------------------------------------------------------------
+    // Entity Validation Blueprints
+    // -------------------------------------------------------------------------
+    function isNonNegNumber(v, maxVal) {
+      return (v is int || v is float) && v >= 0 && v <= maxVal;
+    }
+
+    function isValidSettings(s) {
+      return s is map
+        && s.keys().hasAll(['difficulty', 'sfxVolume', 'musicVolume', 'muted', 'effects', 'graphics', 'mode', 'ghostEmotes'])
+        && s.keys().hasOnly(['difficulty', 'sfxVolume', 'musicVolume', 'muted', 'effects', 'graphics', 'mode', 'ghostEmotes'])
+        && s.difficulty is string && s.difficulty in ['easy', 'normal', 'hard']
+        && isNonNegNumber(s.sfxVolume, 1)
+        && isNonNegNumber(s.musicVolume, 1)
+        && s.muted is bool
+        && s.effects is string && s.effects in ['full', 'reduced']
+        && s.graphics is string && s.graphics in ['3d', 'classic']
+        && s.mode is string
+        && s.mode in ['classic', 'nightmare', 'survival', 'timeAttack', 'endless', 'bossRush', 'infection', 'beacon', 'cube']
+        && s.ghostEmotes is bool;
+    }
+
+    function isValidStats(st) {
+      return st is map
+        && st.keys().hasAll([
+          'runs', 'dots', 'pellets', 'ghosts', 'fruit', 'deaths',
+          'levelsCleared', 'fourGhostChains', 'bosses', 'cured',
+          'wispsBanked', 'playTimeSec', 'bestChain'
+        ])
+        && st.keys().hasOnly([
+          'runs', 'dots', 'pellets', 'ghosts', 'fruit', 'deaths',
+          'levelsCleared', 'fourGhostChains', 'bosses', 'cured',
+          'wispsBanked', 'playTimeSec', 'bestChain'
+        ])
+        && isNonNegNumber(st.runs, 1000000000000)
+        && isNonNegNumber(st.dots, 1000000000000)
+        && isNonNegNumber(st.pellets, 1000000000000)
+        && isNonNegNumber(st.ghosts, 1000000000000)
+        && isNonNegNumber(st.fruit, 1000000000000)
+        && isNonNegNumber(st.deaths, 1000000000000)
+        && isNonNegNumber(st.levelsCleared, 1000000000000)
+        && isNonNegNumber(st.fourGhostChains, 1000000000000)
+        && isNonNegNumber(st.bosses, 1000000000000)
+        && isNonNegNumber(st.cured, 1000000000000)
+        && isNonNegNumber(st.wispsBanked, 1000000000000)
+        && isNonNegNumber(st.playTimeSec, 1000000000000)
+        && isNonNegNumber(st.bestChain, 1000000000000);
+    }
+
+    function isValidDailyMissionItem(m) {
+      return m is map
+        && m.keys().hasAll(['id', 'progress', 'claimed'])
+        && m.keys().hasOnly(['id', 'progress', 'claimed'])
+        && m.id is string && m.id.size() >= 1 && m.id.size() <= 32
+        && isNonNegNumber(m.progress, 1000000000)
+        && m.claimed is bool;
+    }
+
+    function isValidDailyMissions(dm) {
+      return dm is map
+        && dm.keys().hasAll(['date', 'missions'])
+        && dm.keys().hasOnly(['date', 'missions'])
+        && dm.date is string && dm.date.size() == 10 && dm.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && dm.missions is list
+        && dm.missions.size() == 3
+        && isValidDailyMissionItem(dm.missions[0])
+        && isValidDailyMissionItem(dm.missions[1])
+        && isValidDailyMissionItem(dm.missions[2]);
+    }
+
+    function isValidSessionHistoryEntry(entry) {
+      return entry is map
+        && entry.keys().hasAll(['score', 'ghosts', 'timeSec', 'mode', 'level', 'endedAt'])
+        && entry.keys().hasOnly(['score', 'ghosts', 'timeSec', 'mode', 'level', 'endedAt'])
+        && isNonNegNumber(entry.score, 1000000000000)
+        && isNonNegNumber(entry.ghosts, 1000000000)
+        && isNonNegNumber(entry.timeSec, 1000000000)
+        && entry.mode is string
+        && entry.mode in ['classic', 'nightmare', 'survival', 'timeAttack', 'endless', 'bossRush', 'infection', 'beacon', 'cube']
+        && entry.level is int && entry.level >= 1 && entry.level <= 1000000
+        && isNonNegNumber(entry.endedAt, 100000000000000);
+    }
+
+    function isValidProfile(p) {
+      return p is map
+        && p.keys().hasAll([
+          'xp', 'coins', 'stats', 'achievements', 'modeRuns',
+          'owned', 'equipped', 'ghostSlots', 'ghostLineup', 'dailyMissions', 'sessionHistory'
+        ])
+        && p.keys().hasOnly([
+          'xp', 'coins', 'stats', 'achievements', 'modeRuns',
+          'owned', 'equipped', 'ghostSlots', 'ghostLineup', 'dailyMissions', 'sessionHistory'
+        ])
+        && isNonNegNumber(p.xp, 1000000000)
+        && isNonNegNumber(p.coins, 1000000000)
+        && isValidStats(p.stats)
+        && p.achievements is map && p.achievements.keys().size() <= 100
+        && p.modeRuns is map
+        && p.modeRuns.keys().hasOnly(['classic', 'nightmare', 'survival', 'timeAttack', 'endless', 'bossRush', 'infection', 'beacon', 'cube'])
+        && p.owned is list
+        && p.owned.size() <= 128
+        && (p.owned.size() == 0 || (p.owned[0] is string && p.owned[0].size() <= 64))
+        && p.equipped is map
+        && p.equipped.keys().hasOnly(['pac', 'ghost', 'maze', 'trail'])
+        && p.ghostSlots is int && p.ghostSlots >= 4 && p.ghostSlots <= 6
+        && p.ghostLineup is list
+        && p.ghostLineup.size() >= 4 && p.ghostLineup.size() <= 6
+        && p.ghostLineup[0] == 'blinky'
+        && p.ghostLineup.hasOnly(['blinky', 'pinky', 'inky', 'clyde', 'slinky', 'sparky', 'chasy', 'linky', 'boom'])
+        && isValidDailyMissions(p.dailyMissions)
+        && p.sessionHistory is list
+        && p.sessionHistory.size() <= 10
+        && (p.sessionHistory.size() == 0 || isValidSessionHistoryEntry(p.sessionHistory[0]));
+    }
+
+    function isValidUserSave(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'email', 'version', 'bestScores', 'settings', 'profile', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'email', 'version', 'bestScores', 'settings', 'profile', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == userId
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 320
+        && data.version is int && data.version == 3
+        && data.bestScores is map
+        && data.bestScores.keys().hasOnly(['classic', 'nightmare', 'survival', 'timeAttack', 'endless', 'bossRush', 'infection', 'beacon', 'cube'])
+        && isValidSettings(data.settings)
+        && isValidProfile(data.profile)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // -------------------------------------------------------------------------
+    // Collection Rules
+    // -------------------------------------------------------------------------
+    match /users/{userId} {
+      // PII isolated strictly to the owning verified user or verified admin.
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      // Explicitly forbid listing all users.
+      allow list: if false;
+
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserSave(incoming(), userId)
+        && incoming().email == request.auth.token.email
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(userId)
+        && (isOwner(userId) || isAdmin())
+        && isValidUserSave(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin()
+          || (
+            incoming().email == existing().email
+            && incoming().diff(existing()).affectedKeys().hasOnly(['version', 'bestScores', 'settings', 'profile', 'updatedAt'])
+          )
+        );
+
+      allow delete: if isValidId(userId) && isOwner(userId);
+    }
+
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && (isOwner(adminId) || isAdmin());
+      allow list, create, update, delete: if false;
+    }
+  }
+}

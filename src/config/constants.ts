@@ -1,0 +1,17 @@
+export const SIM_DT = 1 / 60;
+export const BASE_SPEED = 9;
+export const EATEN_SPEED = 1.65;
+export const HOUSE_SPEED = 0.48;
+export const DOT_PAUSE = 1 / 60;
+export const PELLET_PAUSE = 3 / 60;
+export const COLLISION_RADIUS = 0.55;
+export const SCORE_DOT = 10;
+export const SCORE_PELLET = 50;
+export const EXTRA_LIFE_SCORE = 10000;
+export const READY_TIME = 2.0;
+export const GHOST_FREEZE_TIME = 0.55;
+export const DEATH_TIME = 1.8;
+export const LEVEL_CLEAR_TIME = 2.2;
+export const FRUIT_DOT_THRESHOLDS = [70, 170] as const;
+export const FRUIT_LIFETIME = 9.5;
+export const COMBO_DISPLAY_TIME = 2.5;
